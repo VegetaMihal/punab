@@ -58,6 +58,16 @@ export async function logoutSeminarVolunteer(): Promise<void> {
   jar.delete(VOLUNTEER_COOKIE);
 }
 
+export async function getPublicSeminarTicketStatus(
+  ticketId: string
+): Promise<{ found: boolean; ticketId: string; checkedInAt: string }> {
+  const parsed = z.string().trim().min(1).safeParse(ticketId);
+  if (!parsed.success) return { found: false, ticketId, checkedInAt: "" };
+  const row = await findSeminarByTicketId(parsed.data);
+  if (!row) return { found: false, ticketId: parsed.data, checkedInAt: "" };
+  return { found: true, ticketId: row.ticketId, checkedInAt: row.checkedInAt };
+}
+
 export type SeminarTicketLookupResult =
   | { found: false; error?: string }
   | { found: true; participant: SeminarRegistrationRow };

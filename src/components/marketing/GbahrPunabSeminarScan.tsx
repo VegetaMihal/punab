@@ -9,7 +9,11 @@ import {
   type SeminarPasscodeState,
   type SeminarTicketLookupResult,
 } from "@/actions/gbahr-punab-seminar-verify";
+import { Button } from "@/components/ui/Button";
 import type { SeminarRegistrationRow } from "@/lib/gbahr-punab-seminar-sheet";
+
+const inputCls =
+  "rounded-none border border-[#c8c1b0] bg-[#fffaf2] px-3 py-2 text-sm text-[#1b1a17] placeholder:text-[#7a7467] focus:border-[#c41e3a] focus:outline-none";
 
 export function SeminarPasscodeForm() {
   const [state, action, pending] = useActionState<SeminarPasscodeState, FormData>(
@@ -18,23 +22,19 @@ export function SeminarPasscodeForm() {
   );
   return (
     <form action={action} className="space-y-3">
-      <p className="text-sm text-(--color-text-muted)">Enter volunteer passcode to verify or check in tickets.</p>
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <div className="flex flex-wrap gap-2">
+      <p className="text-small text-[#3a382f]">Enter volunteer passcode to verify or check in tickets.</p>
+      {state.error && <p className="text-xs font-semibold text-[#c41e3a]">{state.error}</p>}
+      <div className="flex flex-wrap items-center gap-2">
         <input
           name="passcode"
           type="password"
           required
           placeholder="Volunteer passcode"
-          className="rounded-md border border-(--color-border) bg-(--color-surface) px-3 py-2 text-sm"
+          className={inputCls}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-(--color-primary) px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" size="md" disabled={pending}>
           {pending ? "Checking…" : "Unlock"}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -65,18 +65,18 @@ function ParticipantCard({
   }
 
   return (
-    <div className="rounded-lg border border-(--color-border) bg-(--color-surface) p-4 space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="font-mono text-xs text-(--color-text-muted)">{participant.ticketId}</p>
-          <h2 className="text-lg font-semibold text-(--color-text)">{participant.fullName}</h2>
-          <p className="text-sm text-(--color-text-muted)">
+    <div className="border border-[#d8d2c3] bg-[#fffaf2] p-4 space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <p className="font-mono text-xs font-bold text-[#a5182f]">{participant.ticketId}</p>
+          <h3 className="text-base font-bold text-[#1b1a17]">{participant.fullName}</h3>
+          <p className="text-small text-[#3a382f]">
             {participant.institutionName} · {participant.department}
           </p>
-          <p className="text-xs text-(--color-text-muted)">
+          <p className="text-xs text-[#5a5648]">
             {participant.roleDesignation} · {participant.clubAffiliation} · Blood: {participant.bloodGroup}
           </p>
-          <p className="text-xs text-(--color-text-muted)">
+          <p className="text-xs text-[#5a5648]">
             {participant.phoneNumber} · {participant.email}
           </p>
         </div>
@@ -85,27 +85,22 @@ function ParticipantCard({
           <img
             src={participant.photoUrl}
             alt={participant.fullName}
-            className="h-20 w-20 rounded-md object-cover border border-(--color-border)"
+            className="h-20 w-20 object-cover border border-[#d8d2c3]"
           />
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 pt-1">
+      <div className="flex flex-wrap items-center gap-3 border-t border-[#e9e6dc] pt-3">
         {checkedInAt ? (
-          <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          <span className="inline-block bg-[#e8f1eb] px-3 py-1 text-xs font-bold text-[#18572f]">
             Checked in ({new Date(checkedInAt).toLocaleString()})
           </span>
         ) : (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={handleCheckIn}
-            className="rounded-md bg-(--color-primary) px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
+          <Button type="button" variant="primary" size="md" disabled={pending} onClick={handleCheckIn}>
             {pending ? "Checking in…" : "Mark checked in"}
-          </button>
+          </Button>
         )}
-        {err && <span className="text-xs text-red-600">{err}</span>}
+        {err && <span className="text-xs font-semibold text-[#c41e3a]">{err}</span>}
       </div>
     </div>
   );
@@ -120,7 +115,7 @@ export function SeminarTicketVerifyPanel({
 }) {
   if (!initial || !initial.found) {
     return (
-      <p className="text-sm text-red-600">
+      <p className="text-small font-semibold text-[#c41e3a]">
         Ticket <code className="font-mono">{ticketId}</code> not found.
       </p>
     );
@@ -146,30 +141,26 @@ export function SeminarScanPanel() {
 
   return (
     <div className="space-y-4">
-      <form onSubmit={runSearch} className="flex flex-wrap gap-2">
+      <form onSubmit={runSearch} className="flex flex-wrap items-center gap-2">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search ticket ID, name, email, phone, institution…"
-          className="min-w-[240px] flex-1 rounded-md border border-(--color-border) bg-(--color-surface) px-3 py-2 text-sm"
+          className={`min-w-[240px] flex-1 ${inputCls}`}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-(--color-primary) px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" size="md" disabled={pending}>
           {pending ? "Searching…" : "Search"}
-        </button>
+        </Button>
         <button
           type="button"
           onClick={() => startTransition(() => logoutSeminarVolunteer())}
-          className="rounded-md border border-(--color-border) px-3 py-2 text-xs text-(--color-text-muted)"
+          className="border border-[#c8c1b0] bg-[#fffaf2] px-3 py-2 text-xs font-semibold text-[#3a382f] hover:border-[#1b1a17]"
         >
           Lock
         </button>
       </form>
-      {err && <p className="text-sm text-red-600">{err}</p>}
-      {rows && rows.length === 0 && <p className="text-sm text-(--color-text-muted)">No matching registrations.</p>}
+      {err && <p className="text-small font-semibold text-[#c41e3a]">{err}</p>}
+      {rows && rows.length === 0 && <p className="text-small text-[#5a5648]">No matching registrations.</p>}
       {rows && rows.length > 0 && (
         <div className="space-y-3">
           {rows.map((p) => (
