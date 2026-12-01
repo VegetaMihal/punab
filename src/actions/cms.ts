@@ -569,6 +569,18 @@ export async function setJulyAwardRegistrationOpen(open: boolean): Promise<CmsRe
   }
 }
 
+export async function setGbahrPunabSeminarRegistrationOpen(open: boolean): Promise<CmsResult> {
+  try {
+    await assertAdminScope("gbahr_punab_seminar");
+    await upsertSiteSettings({ "gbahr_punab_seminar.registration_open": open ? "true" : "false" });
+    revalidatePath("/gbahr-punab-seminar-2026/register");
+    revalidatePath("/admin/gbahr-punab-seminar");
+    return { success: true };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Failed to save" };
+  }
+}
+
 export async function saveSiteSettingsForm(_prev: CmsResult, formData: FormData): Promise<CmsResult> {
   const entries: Record<string, string> = {};
   for (const [key, value] of formData.entries()) {

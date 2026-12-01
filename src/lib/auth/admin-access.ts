@@ -32,6 +32,7 @@ export const ADMIN_NAV_ITEMS = [
   { href: "/admin/monitoring-form", label: "Monitoring form", scope: "monitoring_form" },
   { href: "/admin/mun-form", label: "IMUN applications", scope: "mun_form" },
   { href: "/admin/babbf-registrations", label: "BABBF Championship registrations", scope: "babbf_registrations" },
+  { href: "/admin/gbahr-punab-seminar", label: "GBAHR & PUNAB seminar", scope: "gbahr_punab_seminar" },
   { href: "/admin/access", label: "Admin access", scope: undefined },
 ] as const;
 
@@ -68,7 +69,7 @@ export const ADMIN_ROLES: { key: string; label: string; description: string; sco
     key: "registrations_officer",
     label: "Registrations Officer",
     description: "Invitations, certificates, monitoring form, IMUN, BABBF registrations",
-    scopes: ["invitations", "certificates", "monitoring_form", "mun_form", "babbf_registrations"],
+    scopes: ["invitations", "certificates", "monitoring_form", "mun_form", "babbf_registrations", "gbahr_punab_seminar"],
   },
   {
     key: "july_award_manager",

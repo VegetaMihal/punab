@@ -55,6 +55,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   "about.media":
     "Coverage has included DBC News, Somoy, Dhaka Post, Ekhon TV, Dainik Amader Desh, New Age, and other outlets reporting on PUNAB's work.",
   "july_award.registration_open": "true",
+  "gbahr_punab_seminar.registration_open": "true",
   "org.timezone": "Asia/Dhaka",
   "org.temp_password_expiry_hours": "48",
   "org.promotion_cycle_months": "2",

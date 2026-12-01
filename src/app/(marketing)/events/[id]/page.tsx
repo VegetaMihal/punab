@@ -66,6 +66,8 @@ export default async function EventDetailPage({ params }: Props) {
   const paragraphs = ev.description ? ev.description.split(/\n{2,}/).filter((p) => p.trim()) : [];
   // assumed: matched by title since Event has no dedicated "registration form" link field — adjust the match if the event title changes
   const isBabbfChampionship = /babbf|armwrestl/i.test(ev.title);
+  const isGbahrPunabSeminar =
+    ev.id === "0868ab41-8730-4393-81cd-96c80bf9be49" || /gbahr|fascism|crimes against humanity/i.test(ev.title);
 
   const badgeToneClass = {
     brand: "bg-[#c41e3a] text-[#fffaf2]",
@@ -139,42 +141,133 @@ export default async function EventDetailPage({ params }: Props) {
           )}
         </div>
 
-        {paragraphs.length > 0 && (
-          <Reveal>
-            <div className="mt-8 space-y-4 wall-text text-body leading-relaxed text-[color:var(--wall-chalk,#efeae0)]">
-              {paragraphs.map((p, i) => (
-                <p key={i} className="whitespace-pre-wrap">
-                  {p}
+        {isGbahrPunabSeminar ? (
+          <>
+            <Reveal>
+              <div className="wall-sheet wall-text mt-8 rotate-[0.4deg] space-y-6 p-6 pt-9 sm:p-8 sm:pt-10">
+                <div className="border-b border-[#d8d2c3] pb-5">
+                  <h2 className="font-display text-xl font-bold text-[#a5182f]">Chief Guest</h2>
+                  <div className="mt-3">
+                    <p className="text-small font-bold leading-snug text-[#1b1a17]">
+                      Major (Retd.) Hafiz Uddin Ahmed, Bir Bikram
+                    </p>
+                    <p className="mt-0.5 text-xs leading-snug text-[#5a5648]">
+                      Hon&apos;ble Speaker, National Parliament
+                    </p>
+                  </div>
+                </div>
+
+                <div className="border-b border-[#d8d2c3] pb-6">
+                  <h2 className="font-display text-xl font-bold text-[#a5182f]">Speakers</h2>
+                  <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+                    {[
+                      { name: "Dr. Shafiqul Islam", role: "Member of Parliament" },
+                      { name: "Ashraf Uddin Nizan", role: "Member of Parliament" },
+                      { name: "Akhtar Hossain", role: "Member of Parliament" },
+                      { name: "Barrister Arman", role: "Member of Parliament" },
+                      { name: "Maruf Zaman", role: "Former Ambassador" },
+                      {
+                        name: "Nur Khan Liton",
+                        role: "Former Member, Commission on Enforced Disappearances",
+                      },
+                      { name: "Prof. Dr. Md. Tawfiqul Islam Mithil", role: "" },
+                      { name: "Sadik Kayem", role: "VP, DUCSU" },
+                      { name: "Hasan Mamun", role: "Gono Odhikar Parishad" },
+                      { name: "Rakibul Islam Rakib", role: "President, Chhatra Dal" },
+                      { name: "Nasir Uddin Nasir", role: "General Secretary, Chhatra Dal" },
+                      { name: "Shahed Sharif", role: "Actor" },
+                      { name: "Mir Mahbubur Rahman Snigdho", role: "" },
+                    ].map(({ name, role }) => (
+                      <li key={name} className="border-b border-[#e2ddd0] pb-2.5">
+                        <p className="text-small font-bold leading-snug text-[#1b1a17]">{name}</p>
+                        {role && <p className="mt-0.5 text-xs leading-snug text-[#5a5648]">{role}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h2 className="font-display text-xl font-bold text-[#a5182f]">Cultural Performances</h2>
+                  <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+                    <div>
+                      <p className="text-small font-bold leading-snug text-[#1b1a17]">Farhana Wahid Sayan</p>
+                      <p className="mt-0.5 text-xs leading-snug text-[#5a5648]">Cultural performer</p>
+                    </div>
+                    <div>
+                      <p className="text-small font-bold leading-snug text-[#1b1a17]">Asif Altaf</p>
+                      <p className="mt-0.5 text-xs leading-snug text-[#5a5648]">Cultural performer</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal>
+              <div className="mt-10 space-y-4">
+                <blockquote className="font-display text-2xl font-bold leading-snug text-[#efeae0] sm:text-3xl">
+                  &ldquo;Building a humane society begins with the history we choose to teach.&rdquo;
+                </blockquote>
+                <p className="max-w-[65ch] wall-text text-body leading-relaxed text-[#b9b3a6]">
+                  Special Seminar &amp; Cultural Programme by GBAHR &amp; PUNAB on writing the fascist years and the
+                  July 2024 Mass Uprising truthfully into our textbooks.
                 </p>
-              ))}
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Button variant="primary" size="md" href="/gbahr-punab-seminar-2026/register">
+                    Register as a participant
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    href="https://maps.app.goo.gl/Z8y36hYZQELgRRYt6"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Venue map
+                  </Button>
+                </div>
+              </div>
+            </Reveal>
+          </>
+        ) : (
+          paragraphs.length > 0 && (
+            <Reveal>
+              <div className="mt-8 space-y-4 wall-text text-body leading-relaxed text-[color:var(--wall-chalk,#efeae0)]">
+                {paragraphs.map((p, i) => (
+                  <p key={i} className="whitespace-pre-wrap">
+                    {p}
+                  </p>
+                ))}
+              </div>
+            </Reveal>
+          )
+        )}
+
+        {(isBabbfChampionship || ev.post_url) && (
+          <Reveal>
+            <div className="mt-10 flex flex-wrap items-center gap-3 pt-4">
+              {isBabbfChampionship && (
+                <>
+                  <Button variant="primary" size="md" href="/babbf-championship-2026/register?event=bodybuilding">
+                    Register — Bodybuilding
+                  </Button>
+                  <Button variant="primary" size="md" href="/babbf-championship-2026/register?event=armwrestling">
+                    Register — Armwrestling
+                  </Button>
+                </>
+              )}
+              {ev.post_url && (
+                <Button
+                  variant={isBabbfChampionship || isGbahrPunabSeminar ? "secondary" : "primary"}
+                  size="md"
+                  href={ev.post_url}
+                  {...(ev.post_url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  View Event
+                </Button>
+              )}
             </div>
           </Reveal>
         )}
-
-        <Reveal>
-          <div className="mt-10 flex flex-wrap items-center gap-3 pt-4">
-            {isBabbfChampionship && (
-              <>
-                <Button variant="primary" size="md" href="/babbf-championship-2026/register?event=bodybuilding">
-                  Register — Bodybuilding
-                </Button>
-                <Button variant="primary" size="md" href="/babbf-championship-2026/register?event=armwrestling">
-                  Register — Armwrestling
-                </Button>
-              </>
-            )}
-            {ev.post_url && (
-              <Button
-                variant={isBabbfChampionship ? "secondary" : "primary"}
-                size="md"
-                href={ev.post_url}
-                {...(ev.post_url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              >
-                View Event
-              </Button>
-            )}
-          </div>
-        </Reveal>
 
         <SmartBackLink
           fallbackHref="/events"
