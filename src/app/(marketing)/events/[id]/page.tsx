@@ -143,6 +143,7 @@ export default async function EventDetailPage({ params }: Props) {
 
         {isGbahrPunabSeminar ? (
           <>
+            {false && (
             <Reveal>
               <div className="wall-sheet wall-text mt-8 rotate-[0.4deg] space-y-6 p-6 pt-9 sm:p-8 sm:pt-10">
                 <div className="border-b border-[#d8d2c3] pb-5">
@@ -201,6 +202,7 @@ export default async function EventDetailPage({ params }: Props) {
                 </div>
               </div>
             </Reveal>
+            )}
 
             <Reveal>
               <div className="mt-10 space-y-4">
