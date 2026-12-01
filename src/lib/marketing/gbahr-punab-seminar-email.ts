@@ -138,8 +138,14 @@ export async function sendSeminarTicketEmail(
   </tr>
 
   <tr>
-    <td style="padding:18px 36px 26px 36px;border-top:1px solid #e4e7e1;text-align:center;font-size:12px;color:#7a857e;line-height:1.5;">
-      GBAHR &amp; PUNAB · <a href="${escapeHtml(SEMINAR_EVENT_DETAILS.mapUrl)}" style="color:#18572f;text-decoration:underline;">Open Venue Map</a>
+    <td style="padding:20px 36px;background:#f7f8f5;border-top:1px solid #e4e7e1;text-align:center;">
+      <p style="margin:0;font-size:12px;font-weight:600;color:#45514a;">Private University National Association of Bangladesh</p>
+      <p style="margin:4px 0 0 0;font-size:11px;letter-spacing:0.08em;color:#7a857e;">UNITY &middot; MOBILIZING &middot; PROGRESS</p>
+      <p style="margin:8px 0 0 0;font-size:12px;">
+        <a href="${siteUrl}" style="color:#18572f;font-weight:600;text-decoration:none;">punab.com</a>
+        &nbsp;&middot;&nbsp;
+        <a href="${escapeHtml(SEMINAR_EVENT_DETAILS.mapUrl)}" style="color:#18572f;font-weight:600;text-decoration:none;">Venue Map</a>
+      </p>
     </td>
   </tr>
 

@@ -43,6 +43,6 @@ export async function generateSeminarTicketQrPngBuffer(ticketUrl: string): Promi
   return QRCode.toBuffer(ticketUrl, {
     width: 240,
     margin: 1,
-    color: { dark: "#111827", light: "#ffffff" },
+    color: { dark: "#18572f", light: "#ffffff" },
   });
 }
