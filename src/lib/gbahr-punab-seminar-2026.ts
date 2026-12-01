@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import QRCode from "qrcode";
 
 export const SEMINAR_SLUG = "gbahr-punab-seminar-2026";
-export const SEMINAR_TICKET_VERIFY_BASE = `https://punab.com/${SEMINAR_SLUG}/ticket`;
+export const SEMINAR_TICKET_VERIFY_BASE = `https://www.punab.com/${SEMINAR_SLUG}/ticket`;
 
 export const SEMINAR_EVENT_DETAILS = {
   presenter: "GBAHR & PUNAB",

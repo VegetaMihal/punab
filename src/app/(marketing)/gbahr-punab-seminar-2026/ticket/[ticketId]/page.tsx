@@ -14,6 +14,9 @@ export const metadata = {
   title: "Ticket Pass · GBAHR & PUNAB Seminar",
 };
 
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
 export default async function GbahrPunabSeminarTicketPage({
   params,
 }: {

@@ -10,6 +10,9 @@ export const metadata = {
   title: "Check Tickets · GBAHR & PUNAB Seminar",
 };
 
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
 export default async function GbahrPunabSeminarScanPage() {
   const authenticated = await isSeminarVolunteerAuthenticated().catch(() => false);
 
