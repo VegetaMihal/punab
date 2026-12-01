@@ -39,6 +39,20 @@ function quoteTab(tab: string): string {
   return `'${tab.replace(/'/g, "''")}'`;
 }
 
+/** Retries transient Google Sheets 429/5xx bursts with jittered backoff. */
+async function withSheetRetry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let i = 0; i < 4; i++) {
+    try {
+      return await fn();
+    } catch (e: unknown) {
+      const code = (e as { code?: number; status?: number })?.code ?? (e as { status?: number })?.status;
+      if (i === 3 || (code !== 429 && code !== 500 && code !== 503)) throw e;
+      await new Promise((r) => setTimeout(r, 400 * Math.pow(2, i) + Math.floor(Math.random() * 250)));
+    }
+  }
+  return fn();
+}
+
 function getJwtClient(): JWT | null {
   const client_email = process.env.GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL;
   const private_key = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY?.replace(/\\n/g, "\n");
@@ -307,13 +321,15 @@ export async function appendSeminarRegistrationRow(
     if (input.ticketEmailedAt) set(map.ticketEmailedAt, input.ticketEmailedAt);
 
     const last = columnLetter(map.totalCols);
-    const appended = await sheets.spreadsheets.values.append({
-      spreadsheetId,
-      range: `${quoteTab(tab)}!A:${last}`,
-      valueInputOption: "USER_ENTERED",
-      insertDataOption: "INSERT_ROWS",
-      requestBody: { values: [row] },
-    });
+    const appended = await withSheetRetry(() =>
+      sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: `${quoteTab(tab)}!A:${last}`,
+        valueInputOption: "USER_ENTERED",
+        insertDataOption: "INSERT_ROWS",
+        requestBody: { values: [row] },
+      })
+    );
     const match = appended.data.updates?.updatedRange?.match(/![A-Z]+(\d+)/);
     const sheetRowNumber = match ? Number.parseInt(match[1]!, 10) : undefined;
     invalidateRowsCache();
@@ -334,10 +350,12 @@ export async function listSeminarRegistrationRows(): Promise<
     }
     const { tab, map } = await getSheetMeta(sheets, spreadsheetId);
     const last = columnLetter(map.totalCols);
-    const res = await sheets.spreadsheets.values.get({
-      spreadsheetId,
-      range: `${quoteTab(tab)}!A2:${last}`,
-    });
+    const res = await withSheetRetry(() =>
+      sheets.spreadsheets.values.get({
+        spreadsheetId,
+        range: `${quoteTab(tab)}!A2:${last}`,
+      })
+    );
     const raw = (res.data.values ?? []) as string[][];
     const rows = raw
       .map((cells, idx) => rowFromCells(cells, idx + 2, map))
@@ -383,10 +401,12 @@ export async function markSeminarCheckedIn(
       data.push({ range: `${q}!${columnLetter(map.checkedInVia + 1)}${sheetRowNumber}`, values: [[checkedInVia]] });
     }
     if (data.length > 0) {
-      await sheets.spreadsheets.values.batchUpdate({
-        spreadsheetId,
-        requestBody: { valueInputOption: "USER_ENTERED", data },
-      });
+      await withSheetRetry(() =>
+        sheets.spreadsheets.values.batchUpdate({
+          spreadsheetId,
+          requestBody: { valueInputOption: "USER_ENTERED", data },
+        })
+      );
       invalidateRowsCache();
     }
     return { ok: true, checkedInAt };
@@ -415,10 +435,12 @@ export async function updateSeminarRowTicketAndEmail(
       });
     }
     if (data.length > 0) {
-      await sheets.spreadsheets.values.batchUpdate({
-        spreadsheetId,
-        requestBody: { valueInputOption: "USER_ENTERED", data },
-      });
+      await withSheetRetry(() =>
+        sheets.spreadsheets.values.batchUpdate({
+          spreadsheetId,
+          requestBody: { valueInputOption: "USER_ENTERED", data },
+        })
+      );
       invalidateRowsCache();
     }
     return { ok: true };

@@ -169,20 +169,28 @@ export async function sendSeminarTicketEmail(
       "PUNAB Technology & Innovation Forum",
     ].join("\n");
 
-    const { error } = await resend.emails.send({
-      from: resolveMailFrom(),
-      to: input.recipientEmail,
-      subject,
-      html,
-      text,
-      attachments: [
-        {
-          filename: "ticket-qr.png",
-          content: input.qrCodePngBuffer,
-          contentId: "ticket-qr",
-        },
-      ],
-    });
+    let error: { message: string; name?: string } | null = null;
+    for (let i = 0; i < 3; i++) {
+      const res = await resend.emails.send({
+        from: resolveMailFrom(),
+        to: input.recipientEmail,
+        subject,
+        html,
+        text,
+        attachments: [
+          {
+            filename: "ticket-qr.png",
+            content: input.qrCodePngBuffer,
+            contentId: "ticket-qr",
+          },
+        ],
+      });
+      error = res.error;
+      if (!error || (error.name !== "rate_limit_exceeded" && !/429|rate.?limit/i.test(error.message))) {
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 600 * Math.pow(2, i)));
+    }
     if (error) return { ok: false, error: error.message };
     return { ok: true };
   } catch (e) {

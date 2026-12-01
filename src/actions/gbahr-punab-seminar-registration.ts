@@ -18,7 +18,7 @@ import {
   isJulyAwardLogoImage,
   julyAwardLogoContentType,
 } from "@/lib/marketing/july-award-nomination-upload";
-import { getSiteSettingsMap } from "@/lib/repositories/site-settings-repository";
+import { getPublicSettings } from "@/lib/data/site-content";
 import { getSetting } from "@/lib/site-defaults";
 import { ensureSupabasePublicObjectUrl, getGalleryBucket, sanitizeStorageFileName } from "@/lib/storage";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role";
@@ -88,7 +88,7 @@ export async function submitSeminarRegistration(
   const fieldValues = echoSeminarFieldsFromFormData(formData);
 
   try {
-    const settingsMap = await getSiteSettingsMap();
+    const settingsMap = await getPublicSettings();
     if (getSetting(settingsMap, "gbahr_punab_seminar.registration_open") === "false") {
       return { error: "Registration is currently closed.", fieldValues };
     }
