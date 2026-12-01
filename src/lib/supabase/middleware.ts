@@ -17,6 +17,19 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  const path = request.nextUrl.pathname;
+  const isAdminRoute = path.startsWith("/admin");
+  const isDashboardRoute = path.startsWith("/dashboard");
+  const isBloodHeroAdminArea =
+    path === "/bloodhero/admin" || path.startsWith("/bloodhero/admin/");
+  const isProtected = isAdminRoute || isDashboardRoute || isBloodHeroAdminArea;
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+
+  // Skip Supabase Auth round-trip for anonymous visitors on public routes.
+  if (!isProtected && !hasAuthCookie) {
+    return supabaseResponse;
+  }
+
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {
@@ -40,13 +53,6 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
-  const isAdminRoute = path.startsWith("/admin");
-  const isDashboardRoute = path.startsWith("/dashboard");
-
-  /** BloodHero admin: signed-in + `rpc('is_bloodhero_admin')` (PUNAB admin OR bloodhero_admin_access). */
-  const isBloodHeroAdminArea =
-    path === "/bloodhero/admin" || path.startsWith("/bloodhero/admin/");
   const isBloodHeroAdminLogin =
     path === "/bloodhero/admin/login" || path.startsWith("/bloodhero/admin/login/");
 

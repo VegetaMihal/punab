@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { SITE_DEFAULTS, getSetting } from "@/lib/site-defaults";
 import type { GalleryAlbum, GalleryImage, PageRow } from "@/types/database";
 import {
@@ -11,9 +12,15 @@ import { getSiteSettingsMap } from "@/lib/repositories/site-settings-repository"
 
 export type { FeaturedHomeAlbumBlock } from "@/lib/repositories/gallery-repository";
 
+const getCachedSiteSettingsMap = unstable_cache(
+  async () => getSiteSettingsMap(),
+  ["public-site-settings"],
+  { revalidate: 60 }
+);
+
 export const getPublicSettings = cache(async (): Promise<Record<string, string>> => {
   try {
-    return await getSiteSettingsMap();
+    return await getCachedSiteSettingsMap();
   } catch {
     return { ...SITE_DEFAULTS };
   }

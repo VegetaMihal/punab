@@ -187,6 +187,29 @@ async function ensureHeadersAndMap(
   return buildColumnMap(updated);
 }
 
+const META_TTL_MS = 5 * 60 * 1000;
+const ROWS_TTL_MS = 10 * 1000;
+let cachedMeta: { spreadsheetId: string; tab: string; map: ColumnMap; at: number } | null = null;
+let cachedRows: { spreadsheetId: string; rows: SeminarRegistrationRow[]; at: number } | null = null;
+
+function invalidateRowsCache() {
+  cachedRows = null;
+}
+
+async function getSheetMeta(
+  sheets: ReturnType<typeof google.sheets>,
+  spreadsheetId: string
+): Promise<{ tab: string; map: ColumnMap }> {
+  const now = Date.now();
+  if (cachedMeta && cachedMeta.spreadsheetId === spreadsheetId && now - cachedMeta.at < META_TTL_MS) {
+    return { tab: cachedMeta.tab, map: cachedMeta.map };
+  }
+  const tab = await resolveSheetTab(sheets, spreadsheetId);
+  const map = await ensureHeadersAndMap(sheets, spreadsheetId, tab);
+  cachedMeta = { spreadsheetId, tab, map, at: now };
+  return { tab, map };
+}
+
 export type SeminarRegistrationRow = {
   sheetRowNumber: number;
   submittedAt: string;
@@ -258,8 +281,7 @@ export async function appendSeminarRegistrationRow(
 ): Promise<{ ok: true; sheetRowNumber?: number } | { ok: false; message: string }> {
   try {
     const { sheets, spreadsheetId } = await getSheetsClient();
-    const tab = await resolveSheetTab(sheets, spreadsheetId);
-    const map = await ensureHeadersAndMap(sheets, spreadsheetId, tab);
+    const { tab, map } = await getSheetMeta(sheets, spreadsheetId);
 
     const row = Array<string>(map.totalCols).fill("");
     const set = (idx: number, val: string) => {
@@ -294,6 +316,7 @@ export async function appendSeminarRegistrationRow(
     });
     const match = appended.data.updates?.updatedRange?.match(/![A-Z]+(\d+)/);
     const sheetRowNumber = match ? Number.parseInt(match[1]!, 10) : undefined;
+    invalidateRowsCache();
     return { ok: true, sheetRowNumber };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Failed to save registration." };
@@ -305,8 +328,11 @@ export async function listSeminarRegistrationRows(): Promise<
 > {
   try {
     const { sheets, spreadsheetId } = await getSheetsClient();
-    const tab = await resolveSheetTab(sheets, spreadsheetId);
-    const map = await ensureHeadersAndMap(sheets, spreadsheetId, tab);
+    const now = Date.now();
+    if (cachedRows && cachedRows.spreadsheetId === spreadsheetId && now - cachedRows.at < ROWS_TTL_MS) {
+      return { ok: true, rows: cachedRows.rows };
+    }
+    const { tab, map } = await getSheetMeta(sheets, spreadsheetId);
     const last = columnLetter(map.totalCols);
     const res = await sheets.spreadsheets.values.get({
       spreadsheetId,
@@ -317,6 +343,7 @@ export async function listSeminarRegistrationRows(): Promise<
       .map((cells, idx) => rowFromCells(cells, idx + 2, map))
       .filter((r) => Boolean(r.ticketId || r.email || r.fullName))
       .reverse();
+    cachedRows = { spreadsheetId, rows, at: now };
     return { ok: true, rows };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Failed to read registrations." };
@@ -345,8 +372,7 @@ export async function markSeminarCheckedIn(
 ): Promise<{ ok: true; checkedInAt: string } | { ok: false; message: string }> {
   try {
     const { sheets, spreadsheetId } = await getSheetsClient();
-    const tab = await resolveSheetTab(sheets, spreadsheetId);
-    const map = await ensureHeadersAndMap(sheets, spreadsheetId, tab);
+    const { tab, map } = await getSheetMeta(sheets, spreadsheetId);
     const q = quoteTab(tab);
     const checkedInAt = new Date().toISOString();
     const data: { range: string; values: string[][] }[] = [];
@@ -361,6 +387,7 @@ export async function markSeminarCheckedIn(
         spreadsheetId,
         requestBody: { valueInputOption: "USER_ENTERED", data },
       });
+      invalidateRowsCache();
     }
     return { ok: true, checkedInAt };
   } catch (e) {
@@ -375,8 +402,7 @@ export async function updateSeminarRowTicketAndEmail(
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
     const { sheets, spreadsheetId } = await getSheetsClient();
-    const tab = await resolveSheetTab(sheets, spreadsheetId);
-    const map = await ensureHeadersAndMap(sheets, spreadsheetId, tab);
+    const { tab, map } = await getSheetMeta(sheets, spreadsheetId);
     const q = quoteTab(tab);
     const data: { range: string; values: string[][] }[] = [];
     if (map.ticketId >= 0) {
@@ -393,6 +419,7 @@ export async function updateSeminarRowTicketAndEmail(
         spreadsheetId,
         requestBody: { valueInputOption: "USER_ENTERED", data },
       });
+      invalidateRowsCache();
     }
     return { ok: true };
   } catch (e) {

@@ -1,6 +1,5 @@
 import { FormPageShell } from "@/components/ui/FormPageShell";
 import {
-  getPublicSeminarTicketStatus,
   isSeminarVolunteerAuthenticated,
   lookupSeminarTicket,
 } from "@/actions/gbahr-punab-seminar-verify";
@@ -23,10 +22,10 @@ export default async function GbahrPunabSeminarTicketPage({
   params: Promise<{ ticketId: string }>;
 }) {
   const { ticketId } = await params;
-  const [status, authenticated] = await Promise.all([
-    getPublicSeminarTicketStatus(ticketId).catch(() => ({ found: false, ticketId, checkedInAt: "" })),
-    isSeminarVolunteerAuthenticated().catch(() => false),
-  ]);
+  const decodedId = decodeURIComponent(ticketId).trim().toUpperCase();
+  const validFormat = /^GPS26-[A-Z0-9]{6,12}$/.test(decodedId);
+  const authenticated = await isSeminarVolunteerAuthenticated().catch(() => false);
+  const lookup = authenticated ? await lookupSeminarTicket(decodedId).catch(() => null) : null;
 
   return (
     <FormPageShell
@@ -38,7 +37,7 @@ export default async function GbahrPunabSeminarTicketPage({
       <div className="wall-sheet wall-text space-y-6 p-6 pt-9 sm:p-8 sm:pt-10">
         <div className="border-b border-[#d8d2c3] pb-5">
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#a5182f]">
-            {status.ticketId}
+            {decodedId}
           </p>
           <h2 className="mt-1 font-display text-2xl font-bold text-[#1b1a17]">
             The History of Fascism &amp; Crimes Against Humanity in Our Textbooks
@@ -48,17 +47,17 @@ export default async function GbahrPunabSeminarTicketPage({
           </p>
           <p className="text-small text-[#3a382f]">{SEMINAR_EVENT_DETAILS.venueLabel}</p>
           <div className="mt-3">
-            {!status.found ? (
+            {!validFormat ? (
               <span className="inline-block bg-[#fde8ea] px-3 py-1 text-xs font-bold text-[#a5182f]">
-                Ticket not found
+                Invalid ticket ID
               </span>
-            ) : status.checkedInAt ? (
+            ) : lookup && lookup.found && lookup.participant.checkedInAt ? (
               <span className="inline-block bg-[#e8f1eb] px-3 py-1 text-xs font-bold text-[#18572f]">
                 Checked in
               </span>
             ) : (
               <span className="inline-block bg-[#e8f1eb] px-3 py-1 text-xs font-bold text-[#18572f]">
-                Confirmed · Present this pass at the gate
+                Entry pass · Present this QR at the gate
               </span>
             )}
           </div>
@@ -70,10 +69,7 @@ export default async function GbahrPunabSeminarTicketPage({
             {!authenticated ? (
               <SeminarPasscodeForm />
             ) : (
-              <SeminarTicketVerifyPanel
-                ticketId={ticketId}
-                initial={await lookupSeminarTicket(ticketId).catch(() => null)}
-              />
+              <SeminarTicketVerifyPanel ticketId={decodedId} initial={lookup} />
             )}
           </div>
         </div>

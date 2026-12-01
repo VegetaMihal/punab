@@ -26,6 +26,28 @@ const inputCls =
 const labelCls = "block text-small font-bold text-[#1b1a17]";
 const errCls = "mt-1 text-xs font-semibold text-[#c41e3a]";
 
+async function compressPhoto(file: File): Promise<File> {
+  if (file.size <= 250 * 1024) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const maxDim = 800;
+    const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 export function GbahrPunabSeminarForm() {
   const [state, formAction, pending] = useActionState(submitSeminarRegistration, initialState);
   const [heardAbout, setHeardAbout] = useState(state.fieldValues?.heardAbout ?? "");
@@ -171,9 +193,20 @@ export function GbahrPunabSeminarForm() {
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
               required
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file && file.size > SEMINAR_MAX_PHOTO_BYTES) {
+              onChange={async (e) => {
+                const input = e.currentTarget;
+                const file = input.files?.[0];
+                if (!file) {
+                  setPhotoError(null);
+                  return;
+                }
+                const compressed = await compressPhoto(file);
+                if (compressed !== file && typeof DataTransfer !== "undefined") {
+                  const dt = new DataTransfer();
+                  dt.items.add(compressed);
+                  input.files = dt.files;
+                }
+                if (compressed.size > SEMINAR_MAX_PHOTO_BYTES) {
                   setPhotoError("File exceeds 1 MB limit.");
                 } else {
                   setPhotoError(null);

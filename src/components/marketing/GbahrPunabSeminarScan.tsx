@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
 import {
   checkInSeminarTicket,
   logoutSeminarVolunteer,
@@ -125,31 +125,50 @@ export function SeminarTicketVerifyPanel({
 
 export function SeminarScanPanel() {
   const [query, setQuery] = useState("");
-  const [rows, setRows] = useState<SeminarRegistrationRow[] | null>(null);
+  const [allRows, setAllRows] = useState<SeminarRegistrationRow[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function runSearch(e: React.FormEvent) {
-    e.preventDefault();
+  function loadAll() {
     setErr(null);
     startTransition(async () => {
-      const res = await searchSeminarTickets(query);
+      const res = await searchSeminarTickets("");
       if (res.error) setErr(res.error);
-      setRows(res.rows);
+      setAllRows(res.rows);
     });
   }
 
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (!allRows) return null;
+    const q = query.trim().toLowerCase();
+    if (!q) return allRows.slice(0, 30);
+    return allRows
+      .filter(
+        (r) =>
+          r.ticketId.toLowerCase().includes(q) ||
+          r.fullName.toLowerCase().includes(q) ||
+          r.email.toLowerCase().includes(q) ||
+          r.phoneNumber.toLowerCase().includes(q) ||
+          r.institutionName.toLowerCase().includes(q)
+      )
+      .slice(0, 30);
+  }, [allRows, query]);
+
   return (
     <div className="space-y-4">
-      <form onSubmit={runSearch} className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search ticket ID, name, email, phone, institution…"
           className={`min-w-[240px] flex-1 ${inputCls}`}
         />
-        <Button type="submit" variant="primary" size="md" disabled={pending}>
-          {pending ? "Searching…" : "Search"}
+        <Button type="button" variant="primary" size="md" disabled={pending} onClick={loadAll}>
+          {pending ? "Loading…" : "Refresh"}
         </Button>
         <button
           type="button"
@@ -158,13 +177,22 @@ export function SeminarScanPanel() {
         >
           Lock
         </button>
-      </form>
+      </div>
       {err && <p className="text-small font-semibold text-[#c41e3a]">{err}</p>}
-      {rows && rows.length === 0 && <p className="text-small text-[#5a5648]">No matching registrations.</p>}
-      {rows && rows.length > 0 && (
+      {filtered === null && <p className="text-small text-[#5a5648]">Loading registrations…</p>}
+      {filtered && filtered.length === 0 && <p className="text-small text-[#5a5648]">No matching registrations.</p>}
+      {filtered && filtered.length > 0 && (
         <div className="space-y-3">
-          {rows.map((p) => (
-            <ParticipantCard key={p.ticketId} participant={p} />
+          {filtered.map((p) => (
+            <ParticipantCard
+              key={p.ticketId}
+              participant={p}
+              onCheckedIn={(ts) =>
+                setAllRows((prev) =>
+                  prev ? prev.map((x) => (x.ticketId === p.ticketId ? { ...x, checkedInAt: ts } : x)) : prev
+                )
+              }
+            />
           ))}
         </div>
       )}

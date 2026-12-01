@@ -2,7 +2,6 @@ import { ScrollToTopButton } from "@/components/layout/ScrollToTopButton";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getPublicSettings } from "@/lib/data/site-content";
-import { getSessionProfile } from "@/lib/auth/session";
 import { getSetting } from "@/lib/site-defaults";
 
 export default async function MarketingLayout({
@@ -10,13 +9,11 @@ export default async function MarketingLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAdmin } = await getSessionProfile();
-
   const settings = await getPublicSettings();
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader user={user} isAdmin={isAdmin} />
+      <SiteHeader />
       <main className="wall-site flex-1">
         <svg aria-hidden width="0" height="0" className="absolute">
           <filter id="wall-rough">

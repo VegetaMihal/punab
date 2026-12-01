@@ -116,14 +116,39 @@ const dropdownLinkBase =
 const dropdownLinkActive = "bg-white/10 text-white";
 
 type Props = {
-  user: User | null;
+  user?: User | { id: string } | null;
   isAdmin?: boolean;
 };
 
-export function SiteHeader({ user, isAdmin }: Props) {
+export function SiteHeader({ user: initialUser, isAdmin: initialIsAdmin }: Props) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [finePointerHover, setFinePointerHover] = useState(false);
+  const [auth, setAuth] = useState<{ user: { id: string } | null; isAdmin: boolean }>({
+    user: initialUser ?? null,
+    isAdmin: Boolean(initialIsAdmin),
+  });
+  const user = auth.user;
+  const isAdmin = auth.isAdmin;
+
+  useEffect(() => {
+    if (initialUser !== undefined) {
+      setAuth({ user: initialUser ?? null, isAdmin: Boolean(initialIsAdmin) });
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/auth/me", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { user?: { id: string } | null; isAdmin?: boolean } | null) => {
+        if (!cancelled && d) {
+          setAuth({ user: d.user ?? null, isAdmin: Boolean(d.isAdmin) });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [initialUser, initialIsAdmin]);
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine)");

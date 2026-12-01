@@ -110,7 +110,7 @@ export async function searchSeminarTickets(
   const res = await listSeminarRegistrationRows();
   if (!res.ok) return { rows: [], error: res.message };
   const q = query.trim().toLowerCase();
-  if (!q) return { rows: res.rows.slice(0, 25) };
+  if (!q) return { rows: res.rows };
   return {
     rows: res.rows
       .filter(
@@ -121,6 +121,6 @@ export async function searchSeminarTickets(
           r.phoneNumber.toLowerCase().includes(q) ||
           r.institutionName.toLowerCase().includes(q)
       )
-      .slice(0, 25),
+      .slice(0, 50),
   };
 }
