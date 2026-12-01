@@ -1,5 +1,5 @@
 {
-  "regions": ["sin1"],
+  "regions": ["dub1"],
   "crons": [
     {
       "path": "/api/bloodhero/run-escalation",
