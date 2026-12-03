@@ -22,8 +22,7 @@ export type MuseumVisitBackfillResult = {
   errors: string[];
 };
 
-export async function issuePendingMuseumVisitTicketsAndEmails(): Promise<MuseumVisitBackfillResult> {
-  await assertAdminScope("july_museum_visit");
+export async function runMuseumVisitTicketBackfill(): Promise<MuseumVisitBackfillResult> {
   const listed = await listMuseumVisitRegistrationRows();
   if (!listed.ok) {
     return { processed: 0, emailed: 0, remaining: 0, errors: [listed.message] };
@@ -73,4 +72,9 @@ export async function issuePendingMuseumVisitTicketsAndEmails(): Promise<MuseumV
     remaining: Math.max(0, pending.length - batch.length),
     errors,
   };
+}
+
+export async function issuePendingMuseumVisitTicketsAndEmails(): Promise<MuseumVisitBackfillResult> {
+  await assertAdminScope("july_museum_visit");
+  return runMuseumVisitTicketBackfill();
 }
