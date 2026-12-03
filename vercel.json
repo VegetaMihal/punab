@@ -7,7 +7,7 @@
     },
     {
       "path": "/api/cron/july-museum-visit-tickets",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 3 * * *"
     }
   ]
 }
