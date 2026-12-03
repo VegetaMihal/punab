@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Anton, Archivo, Bricolage_Grotesque, Inter } from "next/font/google";
+import { Anton, Archivo, Bricolage_Grotesque, Geist } from "next/font/google";
 import { PunabFutsalPhotoCardGenerator } from "@/components/marketing/PunabFutsalPhotoCardGenerator";
 import { MarketingContainer } from "@/components/ui/MarketingContainer";
 import { Section } from "@/components/ui/Section";
@@ -9,7 +9,7 @@ import { Section } from "@/components/ui/Section";
 const display = Anton({ subsets: ["latin"], weight: "400" });
 const semiCondensed = Archivo({ subsets: ["latin"], weight: ["700", "800"] });
 const value = Bricolage_Grotesque({ subsets: ["latin"], weight: "700" });
-const body = Inter({ subsets: ["latin"], weight: ["400", "500", "600"] });
+const body = Geist({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "July Memorial Futsal Tournament 2026 — Photocard",
