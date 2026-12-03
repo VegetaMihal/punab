@@ -68,6 +68,8 @@ export default async function EventDetailPage({ params }: Props) {
   const isBabbfChampionship = /babbf|armwrestl/i.test(ev.title);
   const isGbahrPunabSeminar =
     ev.id === "0868ab41-8730-4393-81cd-96c80bf9be49" || /gbahr|fascism|crimes against humanity/i.test(ev.title);
+  const isMuseumVisit =
+    ev.id === "73e1a23c-50c9-4e28-8a9c-c092d4b06036" || /museum visit/i.test(ev.title);
 
   const badgeToneClass = {
     brand: "bg-[#c41e3a] text-[#fffaf2]",
@@ -244,7 +246,7 @@ export default async function EventDetailPage({ params }: Props) {
           )
         )}
 
-        {(isBabbfChampionship || ev.post_url) && (
+        {(isBabbfChampionship || isMuseumVisit || ev.post_url) && (
           <Reveal>
             <div className="mt-10 flex flex-wrap items-center gap-3 pt-4">
               {isBabbfChampionship && (
@@ -254,6 +256,22 @@ export default async function EventDetailPage({ params }: Props) {
                   </Button>
                   <Button variant="primary" size="md" href="/babbf-championship-2026/register?event=armwrestling">
                     Register — Armwrestling
+                  </Button>
+                </>
+              )}
+              {isMuseumVisit && (
+                <>
+                  <Button variant="primary" size="md" href="/july-museum-visit-2026/register">
+                    Register to join us
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    href="https://maps.app.goo.gl/Z8y36hYZQELgRRYt6"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Venue map
                   </Button>
                 </>
               )}
