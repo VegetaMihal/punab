@@ -581,6 +581,18 @@ export async function setGbahrPunabSeminarRegistrationOpen(open: boolean): Promi
   }
 }
 
+export async function setJulyMuseumVisitRegistrationOpen(open: boolean): Promise<CmsResult> {
+  try {
+    await assertAdminScope("july_museum_visit");
+    await upsertSiteSettings({ "july_museum_visit.registration_open": open ? "true" : "false" });
+    revalidatePath("/july-museum-visit-2026/register");
+    revalidatePath("/admin/july-museum-visit");
+    return { success: true };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Failed to save" };
+  }
+}
+
 export async function saveSiteSettingsForm(_prev: CmsResult, formData: FormData): Promise<CmsResult> {
   const entries: Record<string, string> = {};
   for (const [key, value] of formData.entries()) {
