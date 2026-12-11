@@ -45,33 +45,34 @@ function buildCertificateEmailHtml(certificate: Certificate, verificationUrl: st
   const safeName = escapeHtml(certificate.recipientName);
   const safeTitle = escapeHtml(certificate.certificateTitle);
   const safeNumber = escapeHtml(certificate.certificateNumber ?? "");
+  const safeReason = certificate.reason ? escapeHtml(certificate.reason) : "";
   const safeUrl = escapeHtml(verificationUrl);
 
   return `<!doctype html><html><body style="margin:0;padding:24px;background:#FFFCF5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0E120F;line-height:1.6">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e8e4d8;border-radius:12px;overflow:hidden">
-  <div style="background:#C8161E;padding:20px 28px">
-    <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ffffff">PUNAB</p>
+  <div style="padding:28px 28px 0">
+    <span style="display:inline-block;background:#E7F5EC;color:#1B7F3A;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px">Certificate issued</span>
   </div>
-  <div style="padding:28px">
-    <h1 style="margin:0 0 16px;font-size:20px;color:#0E120F">Your Certificate Has Been Issued</h1>
-    <p style="margin:0 0 12px;color:#3B4540">Dear ${safeName},</p>
-    <p style="margin:0 0 16px;color:#3B4540">On behalf of PUNAB, we are pleased to present you with the following certificate:</p>
+  <div style="padding:20px 28px 28px">
+    <h1 style="margin:0 0 16px;font-size:20px;color:#0E120F">Hello ${safeName}, your certificate is ready</h1>
+    <p style="margin:0 0 16px;color:#3B4540">On behalf of PUNAB, we are pleased to present you the following certificate. Please find it attached as a PDF.</p>
     <table style="border-collapse:collapse;width:100%;font-size:14px;margin:0 0 20px;background:#FFFCF5;border:1px solid #e8e4d8;border-radius:8px">
       <tr><td style="padding:10px 14px;font-weight:600;color:#3B4540;width:40%">Certificate</td><td style="padding:10px 14px;color:#0E120F">${safeTitle}</td></tr>
       <tr><td style="padding:10px 14px;font-weight:600;color:#3B4540">Certificate No.</td><td style="padding:10px 14px;color:#0E120F">${safeNumber}</td></tr>
       <tr><td style="padding:10px 14px;font-weight:600;color:#3B4540">Issue Date</td><td style="padding:10px 14px;color:#0E120F">${issueDate}</td></tr>
+      ${safeReason ? `<tr><td style="padding:10px 14px;font-weight:600;color:#3B4540">Reason</td><td style="padding:10px 14px;color:#0E120F">${safeReason}</td></tr>` : ""}
     </table>
-    <p style="margin:0 0 20px;color:#3B4540">The certificate is attached to this email as a PDF for your records.</p>
     ${
       safeUrl
-        ? `<p style="margin:0 0 24px"><a href="${safeUrl}" style="display:inline-block;background:#1B7F3A;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">Verify Certificate</a></p>`
+        ? `<p style="margin:0 0 24px"><a href="${safeUrl}" style="display:inline-block;background:#1B7F3A;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">Verify certificate</a></p>`
         : ""
     }
-    <p style="margin:0 0 4px;color:#3B4540">Congratulations, and thank you for being part of PUNAB.</p>
-    <p style="margin:20px 0 0;color:#3B4540">Warm regards,<br/><strong>Kazi Rohanuzzaman Mehal</strong><br/>PUNAB Technology &amp; Innovation Team</p>
+    <p style="margin:0 0 4px;color:#3B4540">Thank you for your contribution and participation with PUNAB.</p>
+    <p style="margin:20px 0 0;color:#3B4540">With Regards,<br/><strong>Kazi Rohanuzzaman Mehal</strong><br/>PUNAB Technology &amp; Innovation Forum</p>
   </div>
   <div style="padding:16px 28px;border-top:1px solid #e8e4d8">
-    <p style="margin:0;font-size:12px;color:#8a8578">This is an automated message from PUNAB. Please do not reply directly to this email.</p>
+    <p style="margin:0 0 4px;font-size:12px;color:#8a8578">Private University National Association of Bangladesh &middot; UNITY &middot; MOBILIZING &middot; PROGRESS</p>
+    <p style="margin:0;font-size:12px;color:#8a8578">punab.com</p>
   </div>
 </div>
 </body></html>`;
@@ -91,26 +92,26 @@ export async function sendCertificateEmail(input: SendCertificateEmailInput): Pr
 
   try {
     const resend = getResendClient();
-    const subject = `Your Certificate from PUNAB — ${input.certificate.certificateTitle}`;
+    const subject = `Your Certificate — ${input.certificate.certificateTitle} (${input.certificate.certificateNumber})`;
     const verificationUrl = input.certificate.verificationUrl ?? "";
     const html = buildCertificateEmailHtml(input.certificate, verificationUrl);
     const text = [
-      `Dear ${input.certificate.recipientName},`,
+      `Hello ${input.certificate.recipientName}, your certificate is ready`,
       "",
-      `On behalf of PUNAB, we are pleased to present you with the "${input.certificate.certificateTitle}" certificate.`,
+      `On behalf of PUNAB, we are pleased to present you the following certificate. Please find it attached as a PDF.`,
       "",
-      `Certificate Number: ${input.certificate.certificateNumber}`,
+      `Certificate: ${input.certificate.certificateTitle}`,
+      `Certificate No.: ${input.certificate.certificateNumber}`,
       `Issue Date: ${new Date(input.certificate.issueDate).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}`,
       input.certificate.reason ? `Reason: ${input.certificate.reason}` : "",
       "",
-      "The certificate is attached to this email as a PDF. You may verify its authenticity anytime at:",
-      verificationUrl,
+      verificationUrl ? `Verify certificate: ${verificationUrl}` : "",
       "",
-      "Congratulations, and thank you for being part of PUNAB.",
+      "Thank you for your contribution and participation with PUNAB.",
       "",
-      "Warm regards,",
+      "With Regards,",
       "Kazi Rohanuzzaman Mehal",
-      "PUNAB Technology & Innovation Team",
+      "PUNAB Technology & Innovation Forum",
     ]
       .filter(Boolean)
       .join("\n");
