@@ -47,35 +47,118 @@ function buildCertificateEmailHtml(certificate: Certificate, verificationUrl: st
   const safeNumber = escapeHtml(certificate.certificateNumber ?? "");
   const safeReason = certificate.reason ? escapeHtml(certificate.reason) : "";
   const safeUrl = escapeHtml(verificationUrl);
+  const siteUrl = verificationUrl ? new URL(verificationUrl).origin : "https://www.punab.com";
 
-  return `<!doctype html><html><body style="margin:0;padding:24px;background:#FFFCF5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0E120F;line-height:1.6">
-<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e8e4d8;border-radius:12px;overflow:hidden">
-  <div style="padding:28px 28px 0">
-    <span style="display:inline-block;background:#E7F5EC;color:#1B7F3A;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px">Certificate issued</span>
-  </div>
-  <div style="padding:20px 28px 28px">
-    <h1 style="margin:0 0 16px;font-size:20px;color:#0E120F">Hello ${safeName}, your certificate is ready</h1>
-    <p style="margin:0 0 16px;color:#3B4540">On behalf of PUNAB, we are pleased to present you the following certificate. Please find it attached as a PDF.</p>
-    <table style="border-collapse:collapse;width:100%;font-size:14px;margin:0 0 20px;background:#FFFCF5;border:1px solid #e8e4d8;border-radius:8px">
-      <tr><td style="padding:10px 14px;font-weight:600;color:#3B4540;width:40%">Certificate</td><td style="padding:10px 14px;color:#0E120F">${safeTitle}</td></tr>
-      <tr><td style="padding:10px 14px;font-weight:600;color:#3B4540">Certificate No.</td><td style="padding:10px 14px;color:#0E120F">${safeNumber}</td></tr>
-      <tr><td style="padding:10px 14px;font-weight:600;color:#3B4540">Issue Date</td><td style="padding:10px 14px;color:#0E120F">${issueDate}</td></tr>
-      ${safeReason ? `<tr><td style="padding:10px 14px;font-weight:600;color:#3B4540">Reason</td><td style="padding:10px 14px;color:#0E120F">${safeReason}</td></tr>` : ""}
-    </table>
-    ${
-      safeUrl
-        ? `<p style="margin:0 0 24px"><a href="${safeUrl}" style="display:inline-block;background:#1B7F3A;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">Verify certificate</a></p>`
-        : ""
-    }
-    <p style="margin:0 0 4px;color:#3B4540">Thank you for your contribution and participation with PUNAB.</p>
-    <p style="margin:20px 0 0;color:#3B4540">With Regards,<br/><strong>Kazi Rohanuzzaman Mehal</strong><br/>PUNAB Technology &amp; Innovation Forum</p>
-  </div>
-  <div style="padding:16px 28px;border-top:1px solid #e8e4d8">
-    <p style="margin:0 0 4px;font-size:12px;color:#8a8578">Private University National Association of Bangladesh &middot; UNITY &middot; MOBILIZING &middot; PROGRESS</p>
-    <p style="margin:0;font-size:12px;color:#8a8578">punab.com</p>
-  </div>
-</div>
-</body></html>`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Your Certificate — ${safeTitle}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f1;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f3f4f1;">Your certificate (${safeNumber}) has been issued.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f4f1;padding:32px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e4e7e1;">
+
+  <tr>
+    <td style="padding:0;font-size:0;line-height:0;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+          <td width="70%" height="6" style="background:#18572f;font-size:0;line-height:0;">&nbsp;</td>
+          <td width="20%" height="6" style="background:#d72229;font-size:0;line-height:0;">&nbsp;</td>
+          <td width="10%" height="6" style="background:#f9a72b;font-size:0;line-height:0;">&nbsp;</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <tr>
+    <td align="center" style="padding:32px 32px 8px 32px;">
+      <a href="${siteUrl}" style="text-decoration:none;">
+        <img src="${siteUrl}/branding/punab-logo-v2.png" width="148" alt="PUNAB" style="display:block;width:148px;max-width:148px;height:auto;border:0;outline:none;">
+      </a>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:20px 36px 0 36px;">
+      <p style="margin:0 0 10px 0;text-align:center;">
+        <span style="display:inline-block;background:#e8f1eb;color:#18572f;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;">Certificate issued</span>
+      </p>
+      <h1 style="margin:0 0 12px 0;font-size:21px;line-height:1.35;font-weight:700;color:#14281c;text-align:center;">Hello ${safeName}, your certificate is ready</h1>
+      <p style="margin:0 0 24px 0;font-size:14px;line-height:1.6;color:#45514a;text-align:center;">On behalf of PUNAB, we are pleased to present you the following certificate. Please find it attached as a PDF.</p>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:0 36px 20px 36px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f7f8f5;border:1px solid #e4e7e1;border-radius:10px;">
+        <tr>
+          <td style="padding:16px 20px 4px 20px;font-size:11px;color:#7a857e;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Certificate</td>
+        </tr>
+        <tr>
+          <td style="padding:0 20px 14px 20px;font-size:14px;color:#14281c;font-weight:600;">${safeTitle}</td>
+        </tr>
+        <tr>
+          <td style="padding:14px 20px 4px 20px;font-size:11px;color:#7a857e;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;border-top:1px solid #e4e7e1;">Certificate No.</td>
+        </tr>
+        <tr>
+          <td style="padding:0 20px 14px 20px;font-size:14px;color:#14281c;font-weight:600;font-family:'SFMono-Regular',Consolas,Menlo,monospace;letter-spacing:0.05em;">${safeNumber}</td>
+        </tr>
+        <tr>
+          <td style="padding:14px 20px 4px 20px;font-size:11px;color:#7a857e;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;border-top:1px solid #e4e7e1;">Issue Date</td>
+        </tr>
+        <tr>
+          <td style="padding:0 20px 14px 20px;font-size:14px;color:#14281c;font-weight:600;">${issueDate}</td>
+        </tr>
+        ${
+          safeReason
+            ? `<tr><td style="padding:14px 20px 4px 20px;font-size:11px;color:#7a857e;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;border-top:1px solid #e4e7e1;">Reason</td></tr>
+        <tr><td style="padding:0 20px 16px 20px;font-size:14px;color:#45514a;">${safeReason}</td></tr>`
+            : ""
+        }
+      </table>
+    </td>
+  </tr>
+
+  ${
+    safeUrl
+      ? `<tr>
+    <td align="center" style="padding:4px 36px 28px 36px;">
+      <a href="${safeUrl}" style="display:inline-block;background:#18572f;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:8px;">Verify certificate</a>
+    </td>
+  </tr>`
+      : ""
+  }
+
+  <tr>
+    <td style="padding:0 36px 28px 36px;">
+      <p style="margin:0 0 10px 0;font-size:14px;line-height:1.5;color:#45514a;">Thank you for your contribution and participation with PUNAB.</p>
+      <p style="margin:12px 0 0 0;font-size:14px;line-height:1.5;color:#45514a;">With Regards,</p>
+      <p style="margin:2px 0 0 0;font-size:15px;line-height:1.4;color:#14281c;font-weight:700;">Kazi Rohanuzzaman Mehal</p>
+      <p style="margin:2px 0 0 0;font-size:13px;line-height:1.4;color:#18572f;font-weight:600;">PUNAB Technology &amp; Innovation Forum</p>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:20px 36px;background:#f7f8f5;border-top:1px solid #e4e7e1;text-align:center;">
+      <p style="margin:0;font-size:12px;font-weight:600;color:#45514a;">Private University National Association of Bangladesh</p>
+      <p style="margin:4px 0 0 0;font-size:11px;letter-spacing:0.08em;color:#7a857e;">UNITY &middot; MOBILIZING &middot; PROGRESS</p>
+      <p style="margin:8px 0 0 0;font-size:12px;">
+        <a href="${siteUrl}" style="color:#18572f;font-weight:600;text-decoration:none;">punab.com</a>
+      </p>
+    </td>
+  </tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
 }
 
 export async function sendCertificateEmail(input: SendCertificateEmailInput): Promise<{ ok: boolean; error?: string }> {
